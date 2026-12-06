@@ -1,0 +1,68 @@
+classDiagram
+    direction TB
+    class User {
+        +UUID id
+        +String email
+        -String passwordHash
+        +String firstName
+        +String lastName
+        +DateTime createdAt
+    }
+    class RefreshToken {
+        +UUID id
+        -String tokenHash
+        +DateTime expiresAt
+        +DateTime revokedAt
+        +isActive() bool
+    }
+    class Currency {
+        +String code
+        +String name
+        +bool isActive
+    }
+    class Balance {
+        +UUID id
+        +Decimal amount
+        +DateTime updatedAt
+        +canDebit(Decimal) bool
+    }
+    class Transaction {
+        +UUID id
+        +TransactionType type
+        +Decimal sourceAmount
+        +Decimal targetAmount
+        +Decimal exchangeRate
+        +String nbpTableNo
+        +Date rateEffectiveDate
+        +String idempotencyKey
+        +DateTime createdAt
+    }
+    class TransactionType {
+        <<enumeration>>
+        TOPUP
+        BUY
+        SELL
+    }
+    class ExchangeRate {
+        +String tableNo
+        +Date effectiveDate
+        +Decimal bid
+        +Decimal ask
+        +DateTime fetchedAt
+    }
+    class RateAlert {
+        +Side side
+        +Direction direction
+        +Decimal threshold
+        +bool isActive
+    }
+    User "1" --> "*" RefreshToken
+    User "1" --> "*" Balance
+    User "1" --> "*" Transaction
+    User "1" --> "*" RateAlert
+    Currency "1" --> "*" Balance
+    Currency "1" --> "*" ExchangeRate
+    Currency "1" --> "*" RateAlert
+    Transaction "*" --> "1" Currency : source
+    Transaction "*" --> "1" Currency : target
+    Transaction ..> TransactionType

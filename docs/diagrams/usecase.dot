@@ -1,0 +1,45 @@
+digraph UC {
+  rankdir=LR; fontname="DejaVu Sans"; nodesep=0.28; ranksep=1.6; bgcolor=white; newrank=true; splines=true;
+  node [fontname="DejaVu Sans", fontsize=11];
+  edge [fontname="DejaVu Sans", fontsize=9, arrowhead=none];
+
+  G  [label="Gość\n(niezalogowany)", shape=box, style="rounded,filled", fillcolor="#E8F0FE"];
+  U  [label="Użytkownik\n(zalogowany)", shape=box, style="rounded,filled", fillcolor="#E8F0FE"];
+  N  [label="API NBP\n(system zewnętrzny)", shape=box, style="filled", fillcolor="#FFF4CE"];
+
+  subgraph cluster_sys {
+    label="System mobilny kantoru wymiany walut"; style=rounded; color="#555555"; fontsize=13;
+    node [shape=ellipse, style=filled, fillcolor="#F5F5F5"];
+    UC1 [label="UC1 Rejestracja"];
+    UC2 [label="UC2 Logowanie"];
+    UC3 [label="UC3 Wylogowanie"];
+    UC4 [label="UC4 Zasilenie konta\n(przelew wirtualny)"];
+    UC9 [label="UC9 Podgląd portfela"];
+    UC10 [label="UC10 Historia transakcji"];
+    UC7 [label="UC7 Kupno waluty"];
+    UC8 [label="UC8 Sprzedaż waluty"];
+    UC5 [label="UC5 Podgląd aktualnych\nkursów walut"];
+    UC6 [label="UC6 Podgląd archiwalnych\nkursów walut"];
+    UC12 [label="UC12 Wykres kursu\n(rozszerzenie)"];
+    UC11 [label="UC11 Alerty kursowe\n(rozszerzenie)"];
+    UC14 [label="Uwierzytelnienie\n(JWT)", fillcolor="#FFF4CE"];
+    UC13 [label="Pobranie kursu\nz NBP", fillcolor="#FFF4CE"];
+    {rank=same; UC14; UC13;}
+  }
+  {rank=same; G; U;}
+  G -> U [style=invis];
+
+  G -> UC1; G -> UC2;
+  U -> UC3; U -> UC4; U -> UC9; U -> UC10; U -> UC7; U -> UC8; U -> UC5; U -> UC6; U -> UC11;
+  UC13 -> N;
+
+  edge [arrowhead=open, style=dashed];
+  UC4 -> UC14 [label="«include»"];
+  UC7 -> UC14 [label="«include»"];
+  UC8 -> UC14 [label="«include»"];
+  UC7 -> UC13 [label="«include»"];
+  UC8 -> UC13 [label="«include»"];
+  UC5 -> UC13 [label="«include»"];
+  UC6 -> UC13 [label="«include»"];
+  UC12 -> UC6 [label="«extend»"];
+}

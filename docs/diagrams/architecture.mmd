@@ -1,0 +1,27 @@
+flowchart TB
+    subgraph MOB["Aplikacja mobilna - React Native + Expo (Android)"]
+        direction LR
+        UI["Ekrany:<br/>logowanie, kursy, portfel,<br/>kup/sprzedaj, historia"]
+        ST["Stan aplikacji<br/>+ klient HTTP (axios)"]
+        SEC["SecureStore:<br/>tokeny JWT"]
+        UI --> ST --> SEC
+    end
+
+    subgraph WS["Web Service - Node.js + Express (REST, JSON)"]
+        direction TB
+        MW["Middleware: helmet, CORS, rate-limit,<br/>walidacja (zod), weryfikacja JWT"]
+        CT["Kontrolery / routing"]
+        SV["Warstwa uslug: AuthService, WalletService,<br/>ExchangeService, RateService, AlertService"]
+        RP["Repozytoria - pg (SQL)"]
+        NC["NbpClient + cache kursow"]
+        MW --> CT --> SV
+        SV --> RP
+        SV --> NC
+    end
+
+    DB[("PostgreSQL<br/>users, balances, transactions,<br/>exchange_rates, ...")]
+    NBP["Publiczne API NBP<br/>api.nbp.pl - tabela C"]
+
+    MOB -- "HTTPS / REST + JWT" --> MW
+    RP -- "SQL, transakcje ACID" --> DB
+    NC -- "HTTPS GET" --> NBP

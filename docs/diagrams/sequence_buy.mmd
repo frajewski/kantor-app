@@ -1,0 +1,39 @@
+sequenceDiagram
+    autonumber
+    actor U as Uzytkownik
+    participant M as Aplikacja mobilna
+    participant API as Web Service (Express)
+    participant R as RateService / NbpClient
+    participant N as API NBP
+    participant DB as PostgreSQL
+
+    U->>M: Wybiera walute EUR i kwote 100 (KUPNO)
+    M->>API: GET /api/rates/EUR (JWT)
+    API->>R: getRate(EUR)
+    alt cache swiezy
+        R-->>API: kurs ask/bid z cache
+    else cache nieaktualny
+        R->>N: GET /exchangerates/rates/c/eur/last/1
+        N-->>R: bid, ask, effectiveDate, tableNo
+        R->>DB: zapis do exchange_rates
+        R-->>API: kurs ask/bid
+    end
+    API-->>M: kurs orientacyjny + szacowany koszt w PLN
+    U->>M: Potwierdza transakcje
+    M->>API: POST /api/transactions {type: BUY, currency: EUR, amount: 100}<br/>Idempotency-Key
+    API->>API: walidacja DTO, weryfikacja JWT
+    API->>R: getRate(EUR) - kurs ustalany po stronie serwera
+    R-->>API: ask = 4.4505
+    API->>DB: BEGIN
+    API->>DB: SELECT salda PLN i EUR FOR UPDATE
+    alt saldo PLN >= koszt = 100 x ask
+        API->>DB: PLN -445,05 oraz EUR +100,00
+        API->>DB: INSERT transactions (kurs, tabela NBP, data kursu, czas)
+        API->>DB: COMMIT
+        API-->>M: 201 Created + transakcja + nowe salda
+        M-->>U: Potwierdzenie zakupu
+    else brak srodkow
+        API->>DB: ROLLBACK
+        API-->>M: 422 INSUFFICIENT_FUNDS
+        M-->>U: Komunikat o braku srodkow
+    end

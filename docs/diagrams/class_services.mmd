@@ -1,0 +1,53 @@
+classDiagram
+    direction LR
+    class AuthController
+    class WalletController
+    class ExchangeController
+    class RateController
+    class AlertController
+    class AuthService {
+        +register(dto) User
+        +login(email, password) TokenPair
+        +refresh(token) TokenPair
+        +logout(token) void
+    }
+    class WalletService {
+        +getWallet(userId) Balance[]
+        +topUp(userId, amount, key) Transaction
+    }
+    class ExchangeService {
+        +buy(userId, code, amount, key) Transaction
+        +sell(userId, code, amount, key) Transaction
+        +getHistory(userId, filter) Transaction[]
+    }
+    class RateService {
+        +getCurrent() ExchangeRate[]
+        +getRate(code) ExchangeRate
+        +getHistory(code, from, to) ExchangeRate[]
+    }
+    class AlertService {
+        +create(userId, dto) RateAlert
+        +evaluate(rates) void
+    }
+    class NbpClient {
+        +fetchTableC() ExchangeRate[]
+        +fetchSeries(code, from, to) ExchangeRate[]
+    }
+    class Repositories {
+        <<pg SQL>>
+        users, balances, transactions
+        exchange_rates, rate_alerts
+    }
+    AuthController --> AuthService
+    WalletController --> WalletService
+    ExchangeController --> ExchangeService
+    RateController --> RateService
+    AlertController --> AlertService
+    ExchangeService --> RateService : kurs z serwera
+    ExchangeService --> Repositories : transakcja ACID
+    WalletService --> Repositories
+    AuthService --> Repositories
+    AlertService --> RateService
+    AlertService --> Repositories
+    RateService --> NbpClient
+    RateService --> Repositories : cache kursow
